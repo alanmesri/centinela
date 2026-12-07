@@ -34,6 +34,7 @@ El proyecto avanza con un enfoque de mentoría técnica: cada decisión se expli
 - **Foco en Claude Code para agentes:** priorizar los conceptos necesarios para construir agentes (prompts, `CLAUDE.md`, permisos, modo headless, skills, subagentes, hooks, MCP). Las herramientas auxiliares (git, terminal, Python) se explican de forma breve y conceptual, lo suficiente para supervisar lo que hace el agente.
 - **Comandos:** Claude ejecuta los comandos rutinarios (git, instalaciones, etc.) y resume en una línea qué hizo. El autor solo escribe un comando cuando ese comando es el objeto de aprendizaje (por ejemplo, `claude -p`).
 - **Errores:** explicar la causa del error, no solo corregirlo.
+- **Recorrido del código al cerrar cada nivel:** antes de dar el nivel por terminado, explicar todos los componentes creados (archivo por archivo, bloque por bloque): qué hace cada parte, cómo se conectan entre sí y qué datos entran y salen. Ningún código queda sin entender.
 - **Cierre de nivel:** hacer 2 o 3 preguntas breves de comprobación e indicar qué concepto de Claude Code se cubrió.
 - **Conexión con GRC:** cuando sea pertinente, relacionar cada práctica técnica con su control equivalente (gestión de cambios, mínimo privilegio, trazabilidad, etc.).
 
