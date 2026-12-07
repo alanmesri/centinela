@@ -30,7 +30,9 @@ Iniciar el **Nivel 1**: explicar qué es el catálogo KEV de CISA y descargarlo 
 - Markdown (`.md`).
 - Ramas (`main`), remoto (`origin`), `git status`, `git push`.
 - Hooks de Claude Code (recordatorio automático de cambios sin guardar).
+- Avisos de permiso de Claude Code (Claude ejecuta comandos; el usuario aprueba).
 
 ## Notas
 
 - Las sesiones nuevas deben iniciarse con el repositorio `centinela` seleccionado.
+- Metodología ajustada: Claude ejecuta los comandos rutinarios; el foco está en los conceptos de Claude Code para construir agentes.
