@@ -5,11 +5,11 @@ Bitácora del proyecto. Claude la lee al inicio de cada sesión para retomar el 
 ## Estado actual
 
 - **Nivel:** 1 — Ingesta del catálogo KEV y resumen con `claude -p`
-- **Paso:** 2 — Script de descarga y detección de nuevas (completado)
+- **Paso:** 3 — Resumen con `claude -p` y validación (completado)
 
 ## Siguiente paso
 
-Nivel 1, Paso 3: agregar el resumen en español con `claude -p` a `centinela.py`.
+Cierre del Nivel 1: recorrido completo del código de `centinela.py` y preguntas de comprobación.
 
 ## Pasos completados
 
@@ -21,6 +21,7 @@ Nivel 1, Paso 3: agregar el resumen en español con `claude -p` a `centinela.py`
 ### Nivel 1 — Ingesta del KEV y resumen con `claude -p`
 - [x] Paso 1: qué es el KEV, estructura JSON del catálogo. Entorno `centinela` creado con acceso a www.cisa.gov.
 - [x] Paso 2: `centinela.py` descarga el KEV y detecta CVEs nuevos usando `datos/vistos.json` como estado.
+- [x] Paso 3: primer `claude -p` manual; integración en el script con prompt de reglas medibles, validador de formato, carpeta neutral y resúmenes en `datos/resumenes/`.
 
 ## Conceptos cubiertos
 
@@ -37,6 +38,9 @@ Nivel 1, Paso 3: agregar el resumen en español con `claude -p` a `centinela.py`
 - Entornos cloud y lista de sitios permitidos (control de salida de red).
 - KEV de CISA y formato JSON (objetos, listas, clave-valor).
 - Script de Python con estado persistente (línea base y detección de cambios).
+- Modo headless (`claude -p`), `--max-turns`, código de salida, prompt con rol/tarea/restricción/contexto.
+- Restricciones medibles y validación por código de la salida de la IA.
+- `CLAUDE.md` afecta a toda instancia de Claude en la carpeta (por eso el resumidor usa una carpeta neutral).
 - Avisos de permiso de Claude Code (Claude ejecuta comandos; el usuario aprueba).
 
 ## Notas
