@@ -4,12 +4,12 @@ Bitácora del proyecto. Claude la lee al inicio de cada sesión para retomar el 
 
 ## Estado actual
 
-- **Nivel:** 1 — Ingesta del catálogo KEV y resumen con `claude -p`
-- **Paso:** 3 — Resumen con `claude -p` y validación (completado)
+- **Nivel:** 2 — Enriquecimiento con CVSS y EPSS, findings GRC en JSON validado
+- **Paso:** 0 — Por iniciar
 
 ## Siguiente paso
 
-Cierre del Nivel 1: recorrido completo del código de `centinela.py` y preguntas de comprobación.
+Iniciar el **Nivel 2**: explicar CVSS (NVD) y EPSS (FIRST); agregar `services.nvd.nist.gov` y `api.first.org` al entorno `centinela` con aprobación.
 
 ## Pasos completados
 
@@ -22,6 +22,8 @@ Cierre del Nivel 1: recorrido completo del código de `centinela.py` y preguntas
 - [x] Paso 1: qué es el KEV, estructura JSON del catálogo. Entorno `centinela` creado con acceso a www.cisa.gov.
 - [x] Paso 2: `centinela.py` descarga el KEV y detecta CVEs nuevos usando `datos/vistos.json` como estado.
 - [x] Paso 3: primer `claude -p` manual; integración en el script con prompt de reglas medibles, validador de formato, carpeta neutral y resúmenes en `datos/resumenes/`.
+- [x] Cierre: recorrido completo del código y preguntas de comprobación. **Nivel 1 cerrado.**
+  - Repasar: el aislamiento de contexto (carpeta neutral) evita que el `CLAUDE.md` del repo contamine al resumidor; no es una optimización de recursos.
 
 ## Conceptos cubiertos
 
