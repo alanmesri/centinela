@@ -4,12 +4,12 @@ Bitácora del proyecto. Claude la lee al inicio de cada sesión para retomar el 
 
 ## Estado actual
 
-- **Nivel:** 2 — Enriquecimiento con CVSS y EPSS, findings GRC en JSON validado
-- **Paso:** 3 — Findings GRC en JSON validado (completado)
+- **Nivel:** 3 — Automatización con GitHub Actions, Issues y Pages
+- **Paso:** 0 — Por iniciar
 
 ## Siguiente paso
 
-Cierre del Nivel 2: recorrido completo de `enriquecimiento.py`, `findings.py` y los cambios en `centinela.py`; preguntas de comprobación.
+Iniciar el **Nivel 3**: verificar cómo autenticar `claude -p` en GitHub Actions usando el plan (sin API paga y sin secretos en el código) y explicar workflows, cron y GitHub Secrets antes de configurar nada.
 
 ## Pasos completados
 
@@ -29,6 +29,8 @@ Cierre del Nivel 2: recorrido completo de `enriquecimiento.py`, `findings.py` y 
 - [x] Paso 1: CVSS (NVD) y EPSS (FIRST); hosts agregados al entorno `centinela`. Regla de CVSS acordada: v3.1 > v4.0 > v3.0; Primary (NVD) antes que Secondary (fabricante); registrar versión y fuente.
 - [x] Paso 2: módulo `enriquecimiento.py` (CVSS con la regla, EPSS en una sola consulta, pausa para el límite de NVD, datos faltantes = None).
 - [x] Paso 3: `findings.py` — riesgo calculado por Python (Crítico: CVSS ≥ 9 o EPSS ≥ 10 % o ransomware; Alto: CVSS ≥ 7 o EPSS ≥ 1 %; Medio: resto; sin datos: Alto), textos redactados por Claude Sonnet sin herramientas con `--json-schema`, validación con `jsonschema`, salida en `datos/findings/<CVE>.json`. `requirements.txt` creado.
+- [x] Cierre: recorrido completo y preguntas de comprobación. **Nivel 2 cerrado.**
+  - Repasar: `--tools ""` tiene dos beneficios (mínimo privilegio y menor consumo de cupo); la regla que hace Crítico a un CVE con EPSS 12 % es el umbral de EPSS (≥ 10 %), no el CVSS.
 
 ## Conceptos cubiertos
 
@@ -56,6 +58,8 @@ Cierre del Nivel 2: recorrido completo de `enriquecimiento.py`, `findings.py` y 
 - Avisos de permiso de Claude Code (Claude ejecuta comandos; el usuario aprueba).
 
 ## Notas
+
+- Uso manual actual: pedir en el chat `python3 centinela.py` (opcional `--max N`); los findings quedan en `datos/findings/` y hay que hacer commit y push para que lleguen a GitHub.
 
 - Las sesiones nuevas deben iniciarse con el repositorio `centinela` seleccionado y el entorno `centinela`.
 - Metodología ajustada: Claude ejecuta los comandos rutinarios; el foco está en los conceptos de Claude Code para construir agentes.
