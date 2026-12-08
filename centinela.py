@@ -1,5 +1,5 @@
-"""Centinela — Nivel 1: detección de vulnerabilidades nuevas en el catálogo KEV de CISA
-y resumen en español con Claude en modo headless (claude -p).
+"""Centinela — detección de vulnerabilidades nuevas en el catálogo KEV de CISA,
+enriquecimiento con CVSS y EPSS, y findings GRC en JSON redactados con Claude (claude -p).
 
 Uso:
     python3 centinela.py            # procesa hasta 5 vulnerabilidades nuevas
@@ -9,41 +9,16 @@ Uso:
 import argparse
 import json
 import subprocess
-import tempfile
 import urllib.request
-from datetime import date
 from pathlib import Path
+
+import findings
+from enriquecimiento import enriquecer
 
 # --- Configuración ---------------------------------------------------------
 
 KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 RUTA_VISTOS = Path(__file__).parent / "datos" / "vistos.json"
-CARPETA_RESUMENES = Path(__file__).parent / "datos" / "resumenes"
-
-# Reglas medibles del resumen: el prompt las pide y validar_resumen() las comprueba.
-LINEAS_RESUMEN = 3
-MAX_CARACTERES_POR_LINEA = 200
-TIEMPO_LIMITE_CLAUDE = 120  # segundos
-
-PLANTILLA_PROMPT = """Eres analista de GRC en ciberseguridad. Resume en español esta vulnerabilidad del catálogo KEV de CISA.
-
-Reglas de formato (obligatorias):
-- Exactamente {lineas} líneas, sin líneas vacías.
-- Línea 1: qué es la vulnerabilidad y qué producto afecta.
-- Línea 2: impacto para la organización.
-- Línea 3: acción recomendada y plazo de CISA.
-- Cada línea con un máximo de {max_caracteres} caracteres.
-- Texto plano: sin Markdown, sin viñetas, sin numeración.
-- Usa solo los datos proporcionados; no inventes información.
-
-Datos:
-CVE: {cveID}
-Producto: {vendorProject} {product}
-Fecha de incorporación al KEV: {dateAdded}
-Plazo CISA: {dueDate}
-Uso conocido en ransomware: {knownRansomwareCampaignUse}
-Descripción: {shortDescription}
-Acción requerida por CISA: {requiredAction}"""
 
 
 # --- Funciones ---------------------------------------------------------------
@@ -80,56 +55,11 @@ def mostrar(vulnerabilidades):
         print(f"  {v['dateAdded']}  {v['cveID']:<18} {v['vendorProject']} — {v['product']}")
 
 
-def resumir_con_claude(v):
-    """Pide a Claude (claude -p) un resumen de la vulnerabilidad. Devuelve el texto o lanza un error."""
-    prompt = PLANTILLA_PROMPT.format(lineas=LINEAS_RESUMEN, max_caracteres=MAX_CARACTERES_POR_LINEA, **v)
-    comando = ["claude", "-p", prompt, "--max-turns", "1"]
-
-    # Carpeta neutral: así esta instancia de Claude no carga el CLAUDE.md del repositorio.
-    with tempfile.TemporaryDirectory() as carpeta_neutral:
-        resultado = subprocess.run(
-            comando, cwd=carpeta_neutral, capture_output=True, text=True, timeout=TIEMPO_LIMITE_CLAUDE
-        )
-
-    if resultado.returncode != 0:
-        raise RuntimeError(f"claude -p terminó con código {resultado.returncode}: {resultado.stderr.strip()}")
-    return resultado.stdout.strip()
-
-
-def validar_resumen(texto):
-    """Comprueba las reglas medibles. Devuelve una lista de problemas (vacía si el resumen es válido)."""
-    problemas = []
-    lineas = texto.splitlines()
-    if len(lineas) != LINEAS_RESUMEN:
-        problemas.append(f"tiene {len(lineas)} líneas en lugar de {LINEAS_RESUMEN}")
-    for numero, linea in enumerate(lineas, start=1):
-        if not linea.strip():
-            problemas.append(f"la línea {numero} está vacía")
-        if len(linea) > MAX_CARACTERES_POR_LINEA:
-            problemas.append(f"la línea {numero} tiene {len(linea)} caracteres (máximo {MAX_CARACTERES_POR_LINEA})")
-        if linea.lstrip().startswith(("*", "-", "#")) or "**" in linea:
-            problemas.append(f"la línea {numero} contiene Markdown")
-    return problemas
-
-
-def guardar_resumenes(resumenes):
-    """Agrega los resúmenes validados al archivo Markdown del día en datos/resumenes/."""
-    CARPETA_RESUMENES.mkdir(parents=True, exist_ok=True)
-    ruta = CARPETA_RESUMENES / f"{date.today().isoformat()}.md"
-    if not ruta.exists():
-        ruta.write_text(f"# Resúmenes KEV — {date.today().isoformat()}\n", encoding="utf-8")
-    with ruta.open("a", encoding="utf-8") as archivo:
-        for v, texto in resumenes:
-            archivo.write(f"\n## {v['cveID']} — {v['vendorProject']} {v['product']}\n\n")
-            archivo.write("  \n".join(texto.splitlines()) + "\n")
-    return ruta
-
-
 # --- Programa principal --------------------------------------------------
 
 def main():
     parser = argparse.ArgumentParser(description="Detecta vulnerabilidades nuevas en el KEV de CISA.")
-    parser.add_argument("--max", type=int, default=5, help="máximo de vulnerabilidades a mostrar (por defecto 5)")
+    parser.add_argument("--max", type=int, default=5, help="máximo de vulnerabilidades a procesar (por defecto 5)")
     args = parser.parse_args()
 
     kev = descargar_kev()
@@ -154,35 +84,46 @@ def main():
 
     a_procesar = nuevas[: args.max]
     print(f"{len(nuevas)} vulnerabilidades nuevas; se procesan {len(a_procesar)} (máximo {args.max}).")
+    print("Consultando CVSS (NVD) y EPSS (FIRST)...")
 
-    resumenes = []
-    for v in a_procesar:
-        print(f"\n▶ {v['cveID']} — {v['vendorProject']} {v['product']}")
+    completados = set()
+    costo_total = 0.0
+    for enriquecida in enriquecer(a_procesar):
+        kev = enriquecida["kev"]
+        print(f"\n▶ {kev['cveID']} — {kev['vendorProject']} {kev['product']}")
+        for aviso in enriquecida["avisos"]:
+            print(f"  ⚠ {aviso}")
+
+        nivel, justificacion = findings.calcular_riesgo(
+            enriquecida["cvss"], enriquecida["epss"], kev["knownRansomwareCampaignUse"]
+        )
+        print(f"  Riesgo: {nivel} — {justificacion}")
+
         try:
-            texto = resumir_con_claude(v)
-        except (RuntimeError, subprocess.TimeoutExpired) as error:
-            print(f"  ✗ Error al llamar a Claude: {error}. Queda pendiente.")
+            textos, costo = findings.redactar_con_claude(kev, nivel, justificacion)
+        except (RuntimeError, subprocess.TimeoutExpired, json.JSONDecodeError) as error:
+            print(f"  ✗ Error al redactar con Claude: {error}. Queda pendiente.")
             continue
+        costo_total += costo
 
-        problemas = validar_resumen(texto)
+        finding = findings.armar_finding(enriquecida, nivel, justificacion, textos)
+        problemas = findings.validar_finding(finding)
         if problemas:
-            print(f"  ✗ Resumen rechazado: {'; '.join(problemas)}. Queda pendiente.")
+            print(f"  ✗ Finding rechazado por el esquema: {'; '.join(problemas)}. Queda pendiente.")
             continue
 
-        print("  ✓ Resumen validado:")
-        for linea in texto.splitlines():
-            print(f"    {linea}")
-        resumenes.append((v, texto))
+        ruta = findings.guardar_finding(finding)
+        print(f"  ✓ {finding['titulo']}")
+        print(f"    Guardado en {ruta.relative_to(Path(__file__).parent)}")
+        completados.add(kev["cveID"])
 
-    # Solo se marcan como vistos los CVEs con resumen validado; el resto se reintenta en la próxima ejecución.
-    if resumenes:
-        ruta = guardar_resumenes(resumenes)
-        guardar_vistos(vistos | {v["cveID"] for v, _ in resumenes})
-        print(f"\n{len(resumenes)} resúmenes guardados en {ruta.relative_to(Path(__file__).parent)}.")
-    pendientes = len(nuevas) - len(resumenes)
+    # Solo se marcan como vistos los CVEs con finding validado; el resto se reintenta en la próxima ejecución.
+    if completados:
+        guardar_vistos(vistos | completados)
+    print(f"\n{len(completados)} findings generados. Consumo equivalente de Claude: US$ {costo_total:.3f}.")
+    pendientes = len(nuevas) - len(completados)
     if pendientes:
         print(f"{pendientes} vulnerabilidades quedan pendientes para la próxima ejecución.")
-
 
 if __name__ == "__main__":
     main()

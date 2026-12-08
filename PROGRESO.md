@@ -5,11 +5,11 @@ Bitácora del proyecto. Claude la lee al inicio de cada sesión para retomar el 
 ## Estado actual
 
 - **Nivel:** 2 — Enriquecimiento con CVSS y EPSS, findings GRC en JSON validado
-- **Paso:** 2 — Módulo de enriquecimiento (completado)
+- **Paso:** 3 — Findings GRC en JSON validado (completado)
 
 ## Siguiente paso
 
-Nivel 2, Paso 3: Claude redacta cada caso como finding GRC en JSON (riesgo, impacto, recomendación) y se valida con un esquema.
+Cierre del Nivel 2: recorrido completo de `enriquecimiento.py`, `findings.py` y los cambios en `centinela.py`; preguntas de comprobación.
 
 ## Pasos completados
 
@@ -28,6 +28,7 @@ Nivel 2, Paso 3: Claude redacta cada caso como finding GRC en JSON (riesgo, impa
 ### Nivel 2 — Enriquecimiento y findings GRC
 - [x] Paso 1: CVSS (NVD) y EPSS (FIRST); hosts agregados al entorno `centinela`. Regla de CVSS acordada: v3.1 > v4.0 > v3.0; Primary (NVD) antes que Secondary (fabricante); registrar versión y fuente.
 - [x] Paso 2: módulo `enriquecimiento.py` (CVSS con la regla, EPSS en una sola consulta, pausa para el límite de NVD, datos faltantes = None).
+- [x] Paso 3: `findings.py` — riesgo calculado por Python (Crítico: CVSS ≥ 9 o EPSS ≥ 10 % o ransomware; Alto: CVSS ≥ 7 o EPSS ≥ 1 %; Medio: resto; sin datos: Alto), textos redactados por Claude Sonnet sin herramientas con `--json-schema`, validación con `jsonschema`, salida en `datos/findings/<CVE>.json`. `requirements.txt` creado.
 
 ## Conceptos cubiertos
 
@@ -49,6 +50,9 @@ Nivel 2, Paso 3: Claude redacta cada caso como finding GRC en JSON (riesgo, impa
 - `CLAUDE.md` afecta a toda instancia de Claude en la carpeta (por eso el resumidor usa una carpeta neutral).
 - CVSS (versiones, vector, Primary vs Secondary) y EPSS (probabilidad, percentil); riesgo = gravedad × probabilidad.
 - Módulos de Python (`import` de un archivo propio) y separación de responsabilidades.
+- Salida estructurada: `--output-format json`, `--json-schema`, `structured_output`; esquemas JSON y validación con `jsonschema`.
+- Consumo de cupo: `total_cost_usd` como indicador; elección de modelo (`--model`) y `--tools ""` (sin herramientas = menor consumo y mínimo privilegio).
+- Prompt injection y separación datos/instrucciones en el prompt.
 - Avisos de permiso de Claude Code (Claude ejecuta comandos; el usuario aprueba).
 
 ## Notas
