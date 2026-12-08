@@ -5,11 +5,11 @@ Bitácora del proyecto. Claude la lee al inicio de cada sesión para retomar el 
 ## Estado actual
 
 - **Nivel:** 2 — Enriquecimiento con CVSS y EPSS, findings GRC en JSON validado
-- **Paso:** 0 — Por iniciar
+- **Paso:** 2 — Módulo de enriquecimiento (completado)
 
 ## Siguiente paso
 
-Iniciar el **Nivel 2**: explicar CVSS (NVD) y EPSS (FIRST); agregar `services.nvd.nist.gov` y `api.first.org` al entorno `centinela` con aprobación.
+Nivel 2, Paso 3: Claude redacta cada caso como finding GRC en JSON (riesgo, impacto, recomendación) y se valida con un esquema.
 
 ## Pasos completados
 
@@ -24,6 +24,10 @@ Iniciar el **Nivel 2**: explicar CVSS (NVD) y EPSS (FIRST); agregar `services.nv
 - [x] Paso 3: primer `claude -p` manual; integración en el script con prompt de reglas medibles, validador de formato, carpeta neutral y resúmenes en `datos/resumenes/`.
 - [x] Cierre: recorrido completo del código y preguntas de comprobación. **Nivel 1 cerrado.**
   - Repasar: el aislamiento de contexto (carpeta neutral) evita que el `CLAUDE.md` del repo contamine al resumidor; no es una optimización de recursos.
+
+### Nivel 2 — Enriquecimiento y findings GRC
+- [x] Paso 1: CVSS (NVD) y EPSS (FIRST); hosts agregados al entorno `centinela`. Regla de CVSS acordada: v3.1 > v4.0 > v3.0; Primary (NVD) antes que Secondary (fabricante); registrar versión y fuente.
+- [x] Paso 2: módulo `enriquecimiento.py` (CVSS con la regla, EPSS en una sola consulta, pausa para el límite de NVD, datos faltantes = None).
 
 ## Conceptos cubiertos
 
@@ -43,6 +47,8 @@ Iniciar el **Nivel 2**: explicar CVSS (NVD) y EPSS (FIRST); agregar `services.nv
 - Modo headless (`claude -p`), `--max-turns`, código de salida, prompt con rol/tarea/restricción/contexto.
 - Restricciones medibles y validación por código de la salida de la IA.
 - `CLAUDE.md` afecta a toda instancia de Claude en la carpeta (por eso el resumidor usa una carpeta neutral).
+- CVSS (versiones, vector, Primary vs Secondary) y EPSS (probabilidad, percentil); riesgo = gravedad × probabilidad.
+- Módulos de Python (`import` de un archivo propio) y separación de responsabilidades.
 - Avisos de permiso de Claude Code (Claude ejecuta comandos; el usuario aprueba).
 
 ## Notas
