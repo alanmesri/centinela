@@ -1,0 +1,37 @@
+# Centinela — Nivel 3: abre un Issue por cada finding Crítico nuevo.
+# No usa secretos propios: solo el permiso temporal que GitHub entrega a cada ejecución.
+
+name: Issues de findings críticos
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "datos/findings/**"
+      - "publicar_issues.py"
+      - ".github/workflows/issues.yml"
+  workflow_dispatch: # permite ejecutarlo a mano desde la pestaña Actions
+
+# Mínimo privilegio: leer el código y escribir Issues. Nada más.
+permissions:
+  contents: read
+  issues: write
+
+# Si llegan dos pushes seguidos, las ejecuciones van una detrás de otra (evita Issues duplicados).
+concurrency:
+  group: issues-centinela
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar el repositorio
+        # Versión fijada por su identificador de commit (v4.4.0), no por etiqueta: una etiqueta se puede mover.
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Crear Issues para findings críticos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 publicar_issues.py

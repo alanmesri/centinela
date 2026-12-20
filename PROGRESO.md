@@ -5,11 +5,11 @@ Bitácora del proyecto. Claude la lee al inicio de cada sesión para retomar el 
 ## Estado actual
 
 - **Nivel:** 3 — Automatización con GitHub Actions, Issues y Pages
-- **Paso:** 2 — Tarea programada diaria (completado)
+- **Paso:** 3 — Issues automáticos para findings Críticos (en verificación)
 
 ## Siguiente paso
 
-Nivel 3, Paso 3: GitHub Action disparada por push que abre un Issue por cada finding Crítico (sin secretos de Claude).
+Verificar la primera ejecución de la Action `issues.yml` (4 Issues esperados). Luego Nivel 3, Paso 4: informe en GitHub Pages.
 
 ## Pasos completados
 
