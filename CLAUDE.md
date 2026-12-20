@@ -24,6 +24,15 @@ Instrucciones para Claude Code en este repositorio. Se cargan automáticamente a
 - **Secretos:** nunca escribir claves, tokens ni credenciales en el código, en archivos versionados ni en mensajes de commit. Usar variables de entorno o GitHub Secrets.
 - **Repositorio público:** no incluir datos personales ni información de la organización del autor. Los archivos versionados deben mantener un tono profesional.
 
+## Ejecuciones automáticas (tarea programada)
+
+Cuando la sesión fue iniciada por la tarea programada diaria (su instrucción comienza con "Eres el operador diario de Centinela"):
+
+- **No aplicar la metodología de trabajo** de la sección siguiente: no hay una persona presente, no pedir confirmación ni explicar conceptos.
+- Seguir solo el procedimiento operativo de la instrucción: ejecutar `python3 centinela.py`, hacer commit y push de los cambios en `datos/` y terminar con un resumen breve.
+- No modificar código ni archivos fuera de `datos/`. Si algo falla, informar el error y terminar sin intentar corregirlo.
+- No actualizar `PROGRESO.md`: la bitácora registra el avance del proyecto, no las ejecuciones diarias.
+
 ## Metodología de trabajo
 
 El proyecto avanza con un enfoque de mentoría técnica: cada decisión se explica, no solo se ejecuta.
