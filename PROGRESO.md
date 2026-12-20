@@ -5,11 +5,11 @@ Bitácora del proyecto. Claude la lee al inicio de cada sesión para retomar el 
 ## Estado actual
 
 - **Nivel:** 3 — Automatización con GitHub Actions, Issues y Pages
-- **Paso:** 0 — Por iniciar
+- **Paso:** 2 — Tarea programada diaria (completado)
 
 ## Siguiente paso
 
-Iniciar el **Nivel 3**: verificar cómo autenticar `claude -p` en GitHub Actions usando el plan (sin API paga y sin secretos en el código) y explicar workflows, cron y GitHub Secrets antes de configurar nada.
+Nivel 3, Paso 3: GitHub Action disparada por push que abre un Issue por cada finding Crítico (sin secretos de Claude).
 
 ## Pasos completados
 
@@ -31,6 +31,10 @@ Iniciar el **Nivel 3**: verificar cómo autenticar `claude -p` en GitHub Actions
 - [x] Paso 3: `findings.py` — riesgo calculado por Python (Crítico: CVSS ≥ 9 o EPSS ≥ 10 % o ransomware; Alto: CVSS ≥ 7 o EPSS ≥ 1 %; Medio: resto; sin datos: Alto), textos redactados por Claude Sonnet sin herramientas con `--json-schema`, validación con `jsonschema`, salida en `datos/findings/<CVE>.json`. `requirements.txt` creado.
 - [x] Cierre: recorrido completo y preguntas de comprobación. **Nivel 2 cerrado.**
   - Repasar: `--tools ""` tiene dos beneficios (mínimo privilegio y menor consumo de cupo); la regla que hace Crítico a un CVE con EPSS 12 % es el umbral de EPSS (≥ 10 %), no el CVSS.
+
+### Nivel 3 — Automatización
+- [x] Paso 1: autenticación de Claude en GitHub Actions analizada. Se descartó el token de suscripción porque Claude Code en la computadora del autor usa una cuenta corporativa (separación de identidades). Se eligió la opción B: tarea programada de Claude Code web.
+- [x] Paso 2: excepción "Ejecuciones automáticas" en `CLAUDE.md`; tarea programada "Centinela diario" (todos los días 7:44 hora de Argentina, Sonnet, entorno `centinela`, repo asignado en la configuración de la tarea). Tres pruebas: (1) push 403 por clonar sin permiso, (2) sin herramienta para conectar el repo, (3) éxito con el repo asignado en la configuración: 5 findings, consumo ~US$ 0.18 equivalentes. Atraso de 43 CVEs procesándose de a 5 por día.
 
 ## Conceptos cubiertos
 
@@ -55,6 +59,8 @@ Iniciar el **Nivel 3**: verificar cómo autenticar `claude -p` en GitHub Actions
 - Salida estructurada: `--output-format json`, `--json-schema`, `structured_output`; esquemas JSON y validación con `jsonschema`.
 - Consumo de cupo: `total_cost_usd` como indicador; elección de modelo (`--model`) y `--tools ""` (sin herramientas = menor consumo y mínimo privilegio).
 - Prompt injection y separación datos/instrucciones en el prompt.
+- Tareas programadas de Claude Code: instrucción autosuficiente, sesión nueva por ejecución, permisos de repo asignados en la configuración (no desde el texto de la instrucción).
+- El plan de suscripción tiene cupo, no cobro por uso; `total_cost_usd` es un equivalente. El uso adicional (extra usage) debe estar desactivado.
 - Avisos de permiso de Claude Code (Claude ejecuta comandos; el usuario aprueba).
 
 ## Notas
