@@ -1,0 +1,52 @@
+# Centinela — Nivel 3: genera el informe web y lo publica en GitHub Pages.
+# No usa secretos propios: solo el permiso temporal que GitHub entrega a cada ejecución.
+
+name: Informe en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "datos/findings/**"
+      - "generar_informe.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch: # permite ejecutarlo a mano desde la pestaña Actions
+
+# Mínimo privilegio: leer el código y publicar en Pages.
+# id-token: write es el mecanismo con el que GitHub verifica que la publicación viene de este workflow.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Una publicación a la vez; si llega otra, espera a que termine la anterior.
+concurrency:
+  group: pages-centinela
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      # Todas las acciones están fijadas por identificador de commit (control de cadena de suministro).
+      - name: Descargar el repositorio
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Generar el informe
+        run: python3 generar_informe.py
+
+      - name: Preparar Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Empaquetar el sitio
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: sitio
+
+      - name: Publicar en GitHub Pages
+        id: despliegue
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
