@@ -4,12 +4,12 @@ Bitácora del proyecto. Claude la lee al inicio de cada sesión para retomar el 
 
 ## Estado actual
 
-- **Nivel:** 3 — Automatización con GitHub Actions, Issues y Pages
-- **Paso:** 4 — Informe en GitHub Pages (completado)
+- **Nivel:** 4 — Exposición propia: inventario ficticio, OSV.dev y skills
+- **Paso:** 0 — Por iniciar
 
 ## Siguiente paso
 
-Cierre del Nivel 3: recorrido completo del código (tarea programada, `publicar_issues.py`, `generar_informe.py` y los workflows) y preguntas de comprobación.
+Antes de iniciar el Nivel 4, hacer una pregunta rápida de repaso sobre los dos conceptos pendientes del Nivel 3 (ver abajo). Luego iniciar el **Nivel 4**: diseñar el inventario ficticio y explicar el cruce finding ↔ activo.
 
 ## Pasos completados
 
@@ -37,6 +37,9 @@ Cierre del Nivel 3: recorrido completo del código (tarea programada, `publicar_
 - [x] Paso 2: excepción "Ejecuciones automáticas" en `CLAUDE.md`; tarea programada "Centinela diario" (todos los días 7:44 hora de Argentina, Sonnet, entorno `centinela`, repo asignado en la configuración de la tarea). Tres pruebas: (1) push 403 por clonar sin permiso, (2) sin herramienta para conectar el repo, (3) éxito con el repo asignado en la configuración: 5 findings, consumo ~US$ 0.18 equivalentes. Atraso de 43 CVEs procesándose de a 5 por día.
 - [x] Paso 3: `publicar_issues.py` + `.github/workflows/issues.yml` (se dispara con push a `datos/findings/`; permisos `contents: read` e `issues: write`; checkout fijado por commit; cuerpo del Issue por archivo; sin duplicados). Primera ejecución: 4 Issues creados (#1 a #4). Idempotencia comprobada el 21/12: la ejecución diaria trajo 5 Altos y no se duplicaron Issues.
 - [x] Paso 4: `generar_informe.py` (HTML estático, escape contra XSS, `sitio/` ignorado por git) + `.github/workflows/pages.yml` (permisos `pages: write` e `id-token: write`, acciones fijadas por commit). Pages activado con fuente "GitHub Actions". Primera publicación exitosa: https://alanmesri.github.io/centinela/
+- [x] Cierre: recorrido completo y preguntas de comprobación. **Nivel 3 cerrado.**
+  - Repasar: (a) un texto que lee la IA nunca puede otorgarle permisos; los accesos los asigna una persona en la configuración (segregación solicitud/aprobación, defensa ante prompt injection). (b) Un dato externo malicioso se defiende en cada punto de uso: `--tools ""` y bloque DATOS (Claude), `escape()` (página web, XSS), `--body-file` (Issue, inyección de comandos).
+  - Riesgo residual anotado: si la tarea programada deja de correr, nadie se entera (falta un "latido" o heartbeat).
 
 ## Conceptos cubiertos
 
