@@ -5,11 +5,11 @@ Bitácora del proyecto. Claude la lee al inicio de cada sesión para retomar el 
 ## Estado actual
 
 - **Nivel:** 3 — Automatización con GitHub Actions, Issues y Pages
-- **Paso:** 4 — Informe en GitHub Pages (en verificación)
+- **Paso:** 4 — Informe en GitHub Pages (completado)
 
 ## Siguiente paso
 
-Verificar la primera publicación de `pages.yml`. Luego, cierre del Nivel 3: recorrido completo del código y preguntas de comprobación.
+Cierre del Nivel 3: recorrido completo del código (tarea programada, `publicar_issues.py`, `generar_informe.py` y los workflows) y preguntas de comprobación.
 
 ## Pasos completados
 
@@ -36,7 +36,7 @@ Verificar la primera publicación de `pages.yml`. Luego, cierre del Nivel 3: rec
 - [x] Paso 1: autenticación de Claude en GitHub Actions analizada. Se descartó el token de suscripción porque Claude Code en la computadora del autor usa una cuenta corporativa (separación de identidades). Se eligió la opción B: tarea programada de Claude Code web.
 - [x] Paso 2: excepción "Ejecuciones automáticas" en `CLAUDE.md`; tarea programada "Centinela diario" (todos los días 7:44 hora de Argentina, Sonnet, entorno `centinela`, repo asignado en la configuración de la tarea). Tres pruebas: (1) push 403 por clonar sin permiso, (2) sin herramienta para conectar el repo, (3) éxito con el repo asignado en la configuración: 5 findings, consumo ~US$ 0.18 equivalentes. Atraso de 43 CVEs procesándose de a 5 por día.
 - [x] Paso 3: `publicar_issues.py` + `.github/workflows/issues.yml` (se dispara con push a `datos/findings/`; permisos `contents: read` e `issues: write`; checkout fijado por commit; cuerpo del Issue por archivo; sin duplicados). Primera ejecución: 4 Issues creados (#1 a #4). Idempotencia comprobada el 21/12: la ejecución diaria trajo 5 Altos y no se duplicaron Issues.
-- [ ] Paso 4: `generar_informe.py` (HTML estático, escape contra XSS, `sitio/` ignorado por git) + `.github/workflows/pages.yml` (permisos `pages: write` e `id-token: write`, acciones fijadas por commit). Pages activado con fuente "GitHub Actions".
+- [x] Paso 4: `generar_informe.py` (HTML estático, escape contra XSS, `sitio/` ignorado por git) + `.github/workflows/pages.yml` (permisos `pages: write` e `id-token: write`, acciones fijadas por commit). Pages activado con fuente "GitHub Actions". Primera publicación exitosa: https://alanmesri.github.io/centinela/
 
 ## Conceptos cubiertos
 
